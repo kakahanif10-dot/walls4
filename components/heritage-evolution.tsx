@@ -1,4 +1,4 @@
-import { Clock3, Globe2, History } from "lucide-react";
+import { Clock3, History } from "lucide-react";
 import HeritageMethodologyPoster from "@/components/heritage-methodology-poster";
 
 const milestones = [
@@ -20,15 +20,6 @@ const milestones = [
     Icon: Clock3,
     featured: false,
   },
-  {
-    period: "2026",
-    chapter: "DIGITAL ERA",
-    title: "NextWallStreet",
-    description:
-      "Bringing these proprietary quantitative indicators, market intelligence, and analytics directly to the public web via our digital platform.",
-    Icon: Globe2,
-    featured: false,
-  },
 ];
 
 export default function HeritageEvolution() {
@@ -46,7 +37,7 @@ export default function HeritageEvolution() {
             Built Through Market Cycles
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-            Over two decades of market discipline, now accessible on one digital terminal.
+            25+ years of market discipline, shaped through systematic research.
           </p>
         </div>
 
@@ -106,12 +97,12 @@ export default function HeritageEvolution() {
             <div className="relative grid gap-6 sm:gap-8 md:grid-cols-[0.85fr_1.15fr] md:items-center">
               <div>
                 <div className="inline-flex rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-2 text-[10px] font-semibold uppercase leading-relaxed tracking-[0.12em] text-gold-bright sm:text-[11px]">
-                  2001–2026 • 25 Years of Analytical Evolution
+                  2001 • Roots in Independent Market Research
                 </div>
               </div>
               <div className="border-t border-gold/20 pt-5 md:border-l md:border-t-0 md:pl-8 md:pt-0">
                 <p className="text-sm leading-relaxed text-muted sm:text-[15px]">
-                  Founded in 2001 as an independent, community-driven market research and trading consultancy focused on macroeconomic analysis and disciplined capital protection, our frameworks have navigated multiple market cycles—from early-2000s market shifts and the 2008 financial crisis to modern digital asset cycles. After evolving into systematic quantitative models in the 2010s, we unified and modernized our analytics under NextWallStreet in 2026 to make structured market intelligence accessible on nextwallstreet.com.
+                  Founded in 2001 as an independent, community-driven market research and trading consultancy focused on macroeconomic analysis and disciplined capital protection, our frameworks have navigated multiple market cycles—from early-2000s market shifts and the 2008 financial crisis to modern digital asset cycles. In the 2010s, the practice evolved toward systematic quantitative models and rule-based risk management.
                 </p>
               </div>
             </div>

@@ -26,7 +26,7 @@ export default function HomepageEntityOverview() {
           What is NextWallStreet?
         </h2>
         <p className="mt-3 max-w-4xl text-sm leading-7 text-muted sm:text-base">
-          NextWallStreet is an independent quantitative market research and intelligence platform rooted in macro-analytical and trading consultancy practices established in 2001. Combining over two decades of cross-cycle market discipline with systematic algorithmic modeling, NextWallStreet delivers structured trend validation, macro context, and rule-based risk frameworks through its modern digital terminal at nextwallstreet.com.
+          NextWallStreet is an independent quantitative market research and intelligence platform rooted in macro-analytical and trading consultancy practices established in 2001. Combining 25+ years of cross-cycle market discipline with systematic algorithmic modeling, NextWallStreet delivers structured trend validation, macro context, and rule-based risk frameworks through its modern digital terminal at nextwallstreet.com.
         </p>
 
         <div className="mt-7 grid gap-3 sm:grid-cols-3">

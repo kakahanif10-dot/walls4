@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 const metrics = [
-  { value: "25 Years", label: "(Since 2001)", icon: Clock, detail: "Roots in macro & market cycle study" },
+  { value: "25+ Years", label: "(Since 2001)", icon: Clock, detail: "Roots in macro & market cycle study" },
   { value: "Multi-Market", label: "Focus", icon: Globe, detail: "Equities, macro benchmarks, and digital assets" },
   { value: "100%", label: "Independent", icon: Fingerprint, detail: "Free from broker affiliations or paid volume incentives" },
   { value: "Rule-Based", label: "Risk Focus", icon: ShieldCheck, detail: "Structured validation and disciplined capital protection" },
@@ -114,12 +114,6 @@ const heritageMilestones = [
     description: "Transitioning from discretionary analysis to algorithmic models and rule-based risk management.",
     icon: Clock,
   },
-  {
-    period: "2026 · DIGITAL ERA",
-    title: "Public Digital Platform Expansion",
-    description: "Bringing these quantitative indicators, market intelligence, and analytics together on a public web terminal at nextwallstreet.com.",
-    icon: Globe,
-  },
 ];
 
 function HeritageSection() {
@@ -131,7 +125,7 @@ function HeritageSection() {
             <History className="h-3.5 w-3.5" aria-hidden="true" /> Our Heritage
           </span>
             <h2 id="heritage-heading" className="mt-5 font-display text-3xl leading-tight tracking-tight text-bone sm:text-4xl">Built Through Market Cycles</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-muted sm:text-base">Twenty-five years of market discipline, brought together on a web-based analytical platform.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-muted sm:text-base">25+ years of market discipline, shaped by systematic research.</p>
         </header>
 
         <ol aria-label="NextWallStreet heritage milestones" className="mt-10 max-w-4xl">
@@ -152,10 +146,10 @@ function HeritageSection() {
 
         <section aria-label="Heritage narrative" className="mt-8 max-w-5xl rounded-2xl border border-gold/20 bg-gradient-to-br from-[#19170f] via-[#111722] to-[#10151e] p-5 sm:p-7 lg:p-8">
           <span className="inline-flex max-w-full rounded-full border border-gold/25 bg-gold/[0.08] px-3 py-2 font-mono text-[10px] font-semibold uppercase leading-relaxed tracking-[0.12em] text-gold-bright sm:text-[11px]">
-            25 Years of Analytical Evolution | Roots Since 2001
+            Analytical Evolution | Roots Since 2001
           </span>
           <p className="mt-5 text-sm leading-7 text-muted sm:text-[15px]">
-            Founded in 2001 as an independent, community-driven market research and trading consultancy focused on macroeconomic analysis and disciplined capital protection, our frameworks have been tested across shifting market environments—from post-2001 market transitions and the 2008 financial crisis to later modern digital asset cycles. After evolving into systematic quantitative models in the 2010s, we unified and modernized our analytics under NextWallStreet in 2026 to make structured market intelligence accessible on nextwallstreet.com.
+            Founded in 2001 as an independent, community-driven market research and trading consultancy focused on macroeconomic analysis and disciplined capital protection, our frameworks have been tested across shifting market environments—from post-2001 market transitions and the 2008 financial crisis to later modern digital asset cycles. In the 2010s, the practice evolved toward systematic quantitative models and rule-based risk management.
           </p>
         </section>
 
@@ -163,7 +157,7 @@ function HeritageSection() {
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">ENTITY OVERVIEW &amp; IDENTITY</p>
           <h2 id="entity-overview-heading" className="mt-3 font-display text-3xl leading-tight text-bone sm:text-4xl">What is NextWallStreet?</h2>
           <p className="mt-5 max-w-4xl text-sm leading-7 text-muted sm:text-base sm:leading-8">
-            NextWallStreet is an independent quantitative market research and intelligence platform rooted in macro-analytical and trading consultancy practices established in 2001. Combining over two decades of cross-cycle market discipline with systematic algorithmic modeling, NextWallStreet delivers structured trend validation, macro context, and rule-based risk frameworks through its modern digital terminal at nextwallstreet.com.
+            NextWallStreet is an independent quantitative market research and intelligence platform rooted in macro-analytical and trading consultancy practices established in 2001. Combining 25+ years of cross-cycle market discipline with systematic algorithmic modeling, NextWallStreet delivers structured trend validation, macro context, and rule-based risk frameworks through its modern digital terminal at nextwallstreet.com.
           </p>
           <dl className="mt-8 grid gap-0 divide-y divide-gold/15 border-y border-gold/15 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="py-5 sm:pr-5 sm:py-6">
@@ -218,7 +212,7 @@ export default function AboutTrustPage() {
               Engineering Clarity in <span className="text-gold-bright">Complex Markets</span>
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-              Built on 25 years of market observation and discipline, supporting independent traders and investors with structured market intelligence, trend validation, and risk-first frameworks.
+              Built on 25+ years of market observation and discipline, supporting independent traders and investors with structured market intelligence, trend validation, and risk-first frameworks.
             </p>
 
           </div>
