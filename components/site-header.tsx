@@ -339,7 +339,7 @@ export default function SiteHeader() {
           </Link>
 
           {/* Primary Single-Row Navigation */}
-          <nav className="hidden items-center gap-0 min-[1320px]:flex min-[1500px]:gap-1">
+          <nav className="hidden items-center gap-2 min-[1320px]:flex min-[1500px]:gap-3">
             {SIMPLE_LINKS.map((link) => (
               <Link
                 key={link.href}
