@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./auth-context";
-import { supabase } from "./supabase";
+import { getSupabase } from "./supabase";
 
 const KEY = "nws.watchlist.v1";
 const EVENT = "nws:watchlist-change";
@@ -51,7 +51,7 @@ export function useWatchlist() {
 
     setReady(false);
     const load = async () => {
-      const { data, error } = await supabase.from("watchlist_items").select("symbol").eq("user_id", user.id).order("added_at");
+      const { data, error } = await getSupabase().from("watchlist_items").select("symbol").eq("user_id", user.id).order("added_at");
       if (!active) return;
       if (error) {
         console.error("[v0] Could not load Supabase watchlist:", error);
@@ -65,12 +65,12 @@ export function useWatchlist() {
     };
     void load();
 
-    const channel = supabase.channel(`watchlist-${user.id}`)
+    const channel = getSupabase().channel(`watchlist-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "watchlist_items", filter: `user_id=eq.${user.id}` }, () => void load())
       .subscribe();
     return () => {
       active = false;
-      void supabase.removeChannel(channel);
+      void getSupabase().removeChannel(channel);
     };
   }, [user]);
 
@@ -83,8 +83,8 @@ export function useWatchlist() {
 
     if (!user) return;
     const result = isPresent
-      ? await supabase.from("watchlist_items").delete().eq("user_id", user.id).eq("symbol", symbol)
-      : await supabase.from("watchlist_items").insert({ user_id: user.id, symbol });
+      ? await getSupabase().from("watchlist_items").delete().eq("user_id", user.id).eq("symbol", symbol)
+      : await getSupabase().from("watchlist_items").insert({ user_id: user.id, symbol });
     if (result.error) {
       console.error("[v0] Could not save Supabase watchlist:", result.error);
       setSymbols(current);

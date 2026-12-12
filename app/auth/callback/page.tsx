@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
@@ -16,7 +16,12 @@ export default function AuthCallbackPage() {
       return;
     }
 
-    supabase.auth.exchangeCodeForSession(code).then(async ({ error }) => {
+    if (!isSupabaseConfigured) {
+      setMessage("Sign-in is temporarily unavailable. Please try again later.");
+      return;
+    }
+
+    getSupabase().auth.exchangeCodeForSession(code).then(async ({ error }) => {
       if (!active) return;
       if (error) {
         setMessage("This sign-in link is invalid or has expired. Please try again.");
@@ -25,9 +30,9 @@ export default function AuthCallbackPage() {
       const acceptedAt = new URLSearchParams(window.location.search).get("policy_accepted_at");
       const policyVersion = new URLSearchParams(window.location.search).get("policy_version");
       if (acceptedAt && policyVersion) {
-        const { data: { user } } = await supabase.auth.getUser();
+        const { data: { user } } = await getSupabase().auth.getUser();
         if (user) {
-          const { error: profileError } = await supabase.from("profiles").update({
+          const { error: profileError } = await getSupabase().from("profiles").update({
             privacy_policy_accepted_at: acceptedAt,
             terms_accepted_at: acceptedAt,
             privacy_policy_version: policyVersion,

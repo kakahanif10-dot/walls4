@@ -55,7 +55,7 @@ import { useQuotes } from "@/components/live-prices";
 import { useAuth } from "@/lib/auth-context";
 import { useWhop } from "@/lib/whop-context";
 import WhopBadge from "@/components/whop-badge";
-import { supabase } from "@/lib/supabase";
+import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 
 export type { ChatMessage };
 
@@ -243,6 +243,7 @@ export default function DiscordLiveChat() {
   }, [user]);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     let active = true;
     const addIdeaMessage = (data: Record<string, unknown>) => {
       const ideaId = String(data.id || "");
@@ -271,7 +272,7 @@ export default function DiscordLiveChat() {
       });
     };
     const loadIdeas = async () => {
-      const { data, error } = await supabase.from("trade_ideas")
+      const { data, error } = await getSupabase().from("trade_ideas")
         .select("id,symbol,stance,content,target,invalidation,user_name,user_avatar,created_at")
         .order("created_at", { ascending: false }).limit(25);
       if (!active) return;
@@ -282,12 +283,12 @@ export default function DiscordLiveChat() {
       data.reverse().forEach((idea) => addIdeaMessage(idea));
     };
     void loadIdeas();
-    const channel = supabase.channel("community-trade-ideas")
+    const channel = getSupabase().channel("community-trade-ideas")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "trade_ideas" }, (payload) => addIdeaMessage(payload.new))
       .subscribe();
     return () => {
       active = false;
-      void supabase.removeChannel(channel);
+      void getSupabase().removeChannel(channel);
     };
   }, []);
 
@@ -635,7 +636,7 @@ export default function DiscordLiveChat() {
     if (user) {
       try {
         const ideaId = `idea-${Date.now()}-${user.id}`;
-        const { error } = await supabase.from("trade_ideas").insert({
+        const { error } = await getSupabase().from("trade_ideas").insert({
           id: ideaId,
           user_id: user.id,
           symbol: customPrediction.symbol,
