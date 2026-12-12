@@ -9,10 +9,11 @@ export async function GET(request: Request) {
   const { clientId, clientSecret, sessionSecret } = authEnv();
   if (!clientId || !clientSecret || new TextEncoder().encode(sessionSecret).length < 32) return NextResponse.redirect(new URL("/login?error=config", request.url));
   const state = randomValue();
+  const nonce = randomValue();
   const verifier = randomValue();
   const challenge = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))).toString("base64url");
   const url = new URL("https://api.whop.com/oauth/authorize");
-  url.search = new URLSearchParams({ response_type: "code", client_id: clientId, redirect_uri: CALLBACK, scope: "openid", state, code_challenge: challenge, code_challenge_method: "S256" }).toString();
+  url.search = new URLSearchParams({ response_type: "code", client_id: clientId, redirect_uri: CALLBACK, scope: "openid", state, nonce, code_challenge: challenge, code_challenge_method: "S256" }).toString();
   const response = NextResponse.redirect(url);
   const cookie = { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/api/auth/whop", maxAge: 600 };
   response.cookies.set("whop_oauth_state", state, cookie);
