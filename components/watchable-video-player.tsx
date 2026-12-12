@@ -40,9 +40,7 @@ import {
   type VideoChapter,
   type VideoVisualType,
 } from "@/lib/academy-videos";
-import { useAuth } from "@/lib/auth-context";
 import WhopBadge from "@/components/whop-badge";
-import { getSupabase } from "@/lib/supabase";
 
 export type { VideoLesson, VideoChapter };
 export const SAMPLE_VIDEO_LESSONS = VIDEO_LESSONS_20;
@@ -58,48 +56,29 @@ export default function WatchableVideoPlayer({
   const [searchQuery, setSearchQuery] = useState("");
   const [activeLessonIndex, setActiveLessonIndex] = useState(0);
 
-  const { user } = useAuth();
   const [completedLessons, setCompletedLessons] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    if (!user) {
-      setCompletedLessons({});
-      return;
+    try {
+      const saved = localStorage.getItem("nws.course-progress.v1");
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          setCompletedLessons(parsed as Record<string, boolean>);
+        }
+      }
+    } catch {
+      // Ignore malformed or unavailable browser storage.
     }
-    let active = true;
-    const loadProgress = async () => {
-      const { data, error } = await getSupabase().from("course_progress").select("lesson_id,completed").eq("user_id", user.id);
-      if (!active) return;
-      if (error) {
-        console.error("[v0] Could not load Supabase course progress:", error);
-        return;
-      }
-      setCompletedLessons(Object.fromEntries(data.filter((row) => row.completed).map((row) => [row.lesson_id, true])));
-    };
-    void loadProgress();
-    const channel = getSupabase().channel(`course-progress-${user.id}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "course_progress", filter: `user_id=eq.${user.id}` }, () => void loadProgress())
-      .subscribe();
-    return () => {
-      active = false;
-      void getSupabase().removeChannel(channel);
-    };
-  }, [user]);
+  }, []);
 
-  const toggleCompleteLesson = async (lessonId: string) => {
-    const isDone = !!completedLessons[lessonId];
-    setCompletedLessons((prev) => ({ ...prev, [lessonId]: !isDone }));
-    if (user) {
-      const { error } = await getSupabase().from("course_progress").upsert({
-        user_id: user.id,
-        lesson_id: lessonId,
-        completed: !isDone,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "user_id,lesson_id" });
-      if (error) {
-        console.error("[v0] Could not save Supabase course progress:", error);
-        setCompletedLessons((prev) => ({ ...prev, [lessonId]: isDone }));
-      }
+  const toggleCompleteLesson = (lessonId: string) => {
+    const next = { ...completedLessons, [lessonId]: !completedLessons[lessonId] };
+    setCompletedLessons(next);
+    try {
+      localStorage.setItem("nws.course-progress.v1", JSON.stringify(next));
+    } catch {
+      // Progress remains available for the current page session.
     }
   };
 
@@ -706,7 +685,7 @@ export default function WatchableVideoPlayer({
                 ? "bg-emerald-500/20 text-emerald-400"
                 : "bg-ink-900/80 text-muted hover:text-bone hover:bg-ink-900"
             }`}
-            title="Track completion in your account"
+            title="Track completion in this browser"
           >
             <CheckCircle className={`h-3.5 w-3.5 ${completedLessons[lesson.id] ? "text-emerald-400" : "text-muted"}`} />
             <span>{completedLessons[lesson.id] ? "Completed" : "Mark Done"}</span>

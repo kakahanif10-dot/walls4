@@ -3,13 +3,11 @@
 import Link from "next/link";
 import Sparkline from "@/components/sparkline";
 import { useWatchlist } from "@/lib/use-watchlist";
-import { useAuth } from "@/lib/auth-context";
 import { LivePrice, LiveChange } from "@/components/live-price";
 import { stanceColor, type Row } from "@/lib/market";
 
 export default function WatchlistPanel({ rows }: { rows: Row[] }) {
   const { symbols, ready, toggle } = useWatchlist();
-  const { user } = useAuth();
   const tracked = rows.filter((r) => symbols.includes(r.symbol));
 
   if (!ready) {
@@ -44,31 +42,9 @@ export default function WatchlistPanel({ rows }: { rows: Row[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ink-900/55 px-4 py-3 text-xs">
-        <div className="flex items-center gap-2">
-          {user ? (
-            <>
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              <span className="text-muted">
-                Synced securely to Supabase: <span className="text-bone">{user.email}</span>
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="h-2 w-2 rounded-full bg-amber-400/80" />
-              <span className="text-muted">Stored in local browser. Sign in to sync across your devices.</span>
-            </>
-          )}
-        </div>
-        {!user && (
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event("open-auth-modal"))}
-            className="text-xs text-gold hover:text-gold-bright transition-colors font-medium"
-          >
-            Sign in to sync →
-          </button>
-        )}
+      <div className="flex items-center gap-2 rounded-xl bg-ink-900/55 px-4 py-3 text-xs text-muted">
+        <span className="h-2 w-2 rounded-full bg-amber-400/80" aria-hidden="true" />
+        <span>Saved in this browser only; it will not sync to other devices.</span>
       </div>
 
       <div className="overflow-x-auto rounded-2xl bg-ink-950/65 p-2 sm:p-3">

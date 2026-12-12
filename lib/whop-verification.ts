@@ -52,7 +52,7 @@ export function validateWhopCredentialsInput(
   const receiptId = (input.receiptId ?? "").trim();
   const paymentId = (input.paymentId ?? "").trim();
 
-  if (!licenseKey && !membershipId && !receiptId && !paymentId) {
+  if (!licenseKey && !membershipId) {
     return {
       ok: false,
       licenseKey,
@@ -61,8 +61,12 @@ export function validateWhopCredentialsInput(
       receiptId,
       paymentId,
       error:
-        "Payment verification required. Enter the Whop license key or checkout email from your $1,487 USD purchase.",
+        "Payment verification required. Enter the Whop license key or membership ID from your purchase.",
     };
+  }
+
+  if (licenseKey.length > 256 || membershipId.length > 128) {
+    return { ok: false, licenseKey, email, membershipId, receiptId, paymentId, error: "Whop credential is too long." };
   }
 
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -97,7 +101,7 @@ export function extractActiveWhopMembership(
 
   for (const rec of records) {
     const status = (rec.status ?? "").toLowerCase();
-    const isActive = rec.valid === true || ACTIVE_STATUSES.has(status);
+    const isActive = rec.valid === false ? false : rec.valid === true || ACTIVE_STATUSES.has(status);
     if (!isActive) continue;
 
     const recordEmail = (rec.email ?? rec.user_email ?? rec.user?.email ?? "").trim().toLowerCase();
@@ -154,7 +158,7 @@ export function parseWhopReturnParams(search: string | URLSearchParams): ParsedW
   const paymentId = params.get("payment_id")?.trim() || undefined;
   const email = params.get("email")?.trim().toLowerCase() || undefined;
 
-  const hasWhopReturn = Boolean(membershipId || licenseKey || receiptId || paymentId);
+  const hasWhopReturn = Boolean(membershipId || licenseKey);
 
   return {
     membershipId,
@@ -256,31 +260,30 @@ export function parseWhopWebhookEvent(payload: unknown): ParsedWhopWebhookEvent 
 export function verifyWhopWebhookSignature(
   rawBody: string,
   signatureHeader: string | null | undefined,
+  webhookId: string | null | undefined,
+  webhookTimestamp: string | null | undefined,
   secret: string | undefined,
+  nowSeconds = Math.floor(Date.now() / 1000),
 ): boolean {
-  if (!secret || !secret.trim()) return false;
-  if (!signatureHeader || !signatureHeader.trim()) return false;
+  if (!secret?.trim() || !signatureHeader?.trim() || !webhookId?.trim() || !webhookTimestamp?.trim()) return false;
 
-  const cleanSig = signatureHeader.trim().replace(/^sha256=/i, "").replace(/^v1,/i, "");
-  const expectedHex = crypto
+  const timestampSeconds = Number(webhookTimestamp);
+  if (!Number.isSafeInteger(timestampSeconds) || Math.abs(nowSeconds - timestampSeconds) > 300) return false;
+
+  const expected = crypto
     .createHmac("sha256", secret.trim())
-    .update(rawBody, "utf8")
-    .digest("hex");
+    .update(`${webhookId}.${webhookTimestamp}.${rawBody}`, "utf8")
+    .digest();
 
-  try {
-    const sigBuf = Buffer.from(cleanSig, "hex");
-    const expBuf = Buffer.from(expectedHex, "hex");
-    if (sigBuf.length === expBuf.length && sigBuf.length > 0) {
-      return crypto.timingSafeEqual(sigBuf, expBuf);
+  const candidates = signatureHeader.trim().split(/\s+/).filter((value) => value.startsWith("v1,"));
+  return candidates.some((value) => {
+    try {
+      const encodedSignature = value.slice(3);
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encodedSignature)) return false;
+      const supplied = Buffer.from(encodedSignature, "base64");
+      return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
+    } catch {
+      return false;
     }
-  } catch {
-    // fallback to utf8 compare if base64/other format
-  }
-
-  const expectedB64 = crypto
-    .createHmac("sha256", secret.trim())
-    .update(rawBody, "utf8")
-    .digest("base64");
-
-  return signatureHeader.includes(expectedHex) || signatureHeader.includes(expectedB64);
+  });
 }

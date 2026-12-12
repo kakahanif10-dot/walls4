@@ -38,21 +38,20 @@ export default async function WatchlistPage() {
           <div className="rounded-2xl bg-ink-900/55 p-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">How to add</p>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Use the star button on any coverage table or asset report. Changes sync across tabs in
-              this browser instantly.
+              Use the star button on any coverage table or asset report. Your list is saved locally and syncs across tabs in this browser, not across devices.
             </p>
           </div>
           <div className="rounded-2xl bg-ink-900/55 p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">Premium alerts</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">Local data</p>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Premium adds score-change alerts: an email when a tracked asset moves across a stance
-              band (for example Hold → Trim) or its invalidation level is breached.
+              This list stays in this browser and syncs only across its tabs. It is not backed up,
+              shared with other members, or used for email and push alerts.
             </p>
             <Link
               href="/pricing"
               className="mt-3 inline-block text-xs text-bone/85 underline decoration-muted/40 underline-offset-2 hover:text-gold-bright"
             >
-              Compare plans
+              Explore Lifetime Premium
             </Link>
           </div>
           <div className="rounded-2xl bg-ink-900/55 p-5">

@@ -20,7 +20,6 @@ import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import LivePricesProvider from "@/components/live-prices";
 import { LifetimeRouteGuard } from "@/components/locked-action";
-import { AuthProvider } from "@/lib/auth-context";
 import { WhopProvider } from "@/lib/whop-context";
 import { liveSeed } from "@/lib/market";
 import { ensureMarketData } from "@/lib/market-data";
@@ -119,17 +118,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body className="min-h-screen antialiased">
-        <AuthProvider>
-          <WhopProvider>
-            <LivePricesProvider seed={liveSeed()} source={source} delayed={delayed}>
-              <SiteHeader />
-              <main>
-                <LifetimeRouteGuard>{children}</LifetimeRouteGuard>
-              </main>
-              <SiteFooter />
-            </LivePricesProvider>
-          </WhopProvider>
-        </AuthProvider>
+        <WhopProvider>
+          <LivePricesProvider seed={liveSeed()} source={source} delayed={delayed}>
+            <SiteHeader />
+            <main>
+              <LifetimeRouteGuard>{children}</LifetimeRouteGuard>
+            </main>
+            <SiteFooter />
+          </LivePricesProvider>
+        </WhopProvider>
         <Script
           id="knocket-live-chat"
           src="https://trtc.io/knocket-sdk/sdk.js?identifier=fd7d9a030d2f0cd4d2&v=1794656212131"

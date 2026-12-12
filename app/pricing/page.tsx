@@ -23,7 +23,7 @@ const FAQ = [
   },
   {
     q: "What is included in $1,487 USD Lifetime Premium?",
-    a: "Lifetime Access Only is one $1,487 USD payment. It permanently unlocks all 2,038+ daily trend scores, exact invalidation levels, 70 research desks, all four Academy courses (60 video masterclasses), 32 trade tools, score-change alerts, and future desk updates. There is no monthly or annual plan.",
+    a: "Lifetime Access Only is one $1,487 USD payment. It permanently unlocks all 2,038+ daily trend scores, exact invalidation levels, 70 research desks, all four Academy courses (60 video masterclasses), 32 trade tools, and a watchlist saved in this browser. There is no monthly or annual plan.",
   },
 ];
 
@@ -40,8 +40,7 @@ export default function PricingPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
             Get every research piece, full crypto and meme-coin coverage, all four Academy courses,
-            32 trade tools, score-change alerts, and model portfolio access with one lifetime
-            purchase.
+32 trade tools, and a watchlist saved on this device with one lifetime purchase.
           </p>
         </div>
       </section>

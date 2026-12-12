@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
 import { buildLifetimeCheckoutUrl } from "@/lib/whop-checkout-links";
 import { parseWhopReturnParams } from "@/lib/whop-verification";
 import { X } from "lucide-react";
@@ -48,10 +47,10 @@ const WhopContext = createContext<WhopContextValue>({
 
 const PENDING_HREF_KEY = "nws_whop_pending_href";
 const PENDING_CHECKOUT_KEY = "nws_whop_checkout_pending";
+const MEMBERSHIP_STORAGE_KEY = "nws_whop_verified_membership_id_v1";
 
 export function WhopProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const { user } = useAuth();
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [hasCheckedStorage, setHasCheckedStorage] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -65,7 +64,7 @@ export function WhopProvider({ children }: { children: ReactNode }) {
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const handledUrlReturnRef = useRef(false);
 
-  const effectiveEmail = (emailInput || user?.email || "").trim();
+  const effectiveEmail = emailInput.trim();
   const lifetimeCheckoutUrl = buildLifetimeCheckoutUrl({
     email: effectiveEmail || undefined,
   });
@@ -73,7 +72,15 @@ export function WhopProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const savedPendingHref = sessionStorage.getItem(PENDING_HREF_KEY);
+      const requestedReturnPath = new URLSearchParams(window.location.search).get("returnTo");
+      const safeReturnPath = requestedReturnPath?.startsWith("/") && !requestedReturnPath.startsWith("//")
+        ? requestedReturnPath
+        : null;
       if (savedPendingHref) setPendingHref(savedPendingHref);
+      else if (safeReturnPath) {
+        setPendingHref(safeReturnPath);
+        sessionStorage.setItem(PENDING_HREF_KEY, safeReturnPath);
+      }
       if (sessionStorage.getItem(PENDING_CHECKOUT_KEY) === "true") {
         setAwaitingCheckout(true);
       }
@@ -140,7 +147,7 @@ export function WhopProvider({ children }: { children: ReactNode }) {
           setShowKeyForm(true);
           setFeedback({
             type: "error",
-            message: "Complete checkout, then use the Whop license key or membership ID from your receipt to verify access.",
+            message: "Complete checkout, then enter the Whop license key or membership ID from your receipt to verify access.",
           });
         }
         return false;
@@ -166,7 +173,12 @@ export function WhopProvider({ children }: { children: ReactNode }) {
         });
 
         const data = await res.json();
-        if (res.ok && data.success && data.unlocked) {
+        if (res.ok && data.success && data.unlocked && typeof data.membershipId === "string") {
+          try {
+            localStorage.setItem(MEMBERSHIP_STORAGE_KEY, data.membershipId);
+          } catch {
+            // The signed server cookie still keeps this browser session active.
+          }
           await applyVerifiedUnlock(silent);
           return true;
         } else {
@@ -175,7 +187,7 @@ export function WhopProvider({ children }: { children: ReactNode }) {
               type: "error",
               message:
                 data.error ||
-                "Unable to verify active Whop Lifetime purchase. Confirm your license key or checkout email.",
+                "Unable to verify an active Whop Lifetime membership. Check the license key or membership ID and try again.",
             });
           }
           return false;
@@ -192,6 +204,20 @@ export function WhopProvider({ children }: { children: ReactNode }) {
     },
     [licenseInput, emailInput, applyVerifiedUnlock],
   );
+
+  useEffect(() => {
+    if (!hasCheckedStorage || isUnlocked) return;
+    if (parseWhopReturnParams(window.location.search).hasWhopReturn) return;
+    let membershipId = "";
+    try {
+      membershipId = localStorage.getItem(MEMBERSHIP_STORAGE_KEY) || "";
+    } catch {
+      return;
+    }
+    if (!membershipId) return;
+
+    void unlockWithWhop({ membershipId, silent: true });
+  }, [hasCheckedStorage, isUnlocked, unlockWithWhop]);
 
   // 1. Auto-verify immediately when Whop redirects back with membership_id, receipt_id, payment_id, or license_key
   useEffect(() => {
@@ -247,7 +273,9 @@ export function WhopProvider({ children }: { children: ReactNode }) {
     try {
       sessionStorage.removeItem(PENDING_CHECKOUT_KEY);
       sessionStorage.removeItem(PENDING_HREF_KEY);
+      localStorage.removeItem(MEMBERSHIP_STORAGE_KEY);
     } catch {}
+    void fetch("/api/whop/validate", { method: "DELETE" }).catch(() => {});
     setFeedback({
       type: "success",
       message: "Lifetime session locked.",
@@ -332,8 +360,8 @@ export function WhopProvider({ children }: { children: ReactNode }) {
 
               <p className="text-xs sm:text-[13px] leading-relaxed text-muted">
                 One-time membership granting permanent access to all 2,038+ daily trend scores, exact
-                invalidation levels, 70 research desks, all four Academy courses, score-change
-                alerts, and all 32 trade tools with zero recurring fees.
+                invalidation levels, 70 research desks, all four Academy courses, a browser-saved
+                watchlist, and all 32 trade tools with zero recurring fees.
               </p>
 
               {/* Minimalist Summary Ledger */}
@@ -417,11 +445,12 @@ export function WhopProvider({ children }: { children: ReactNode }) {
                       </button>
                     ) : (
                       <div className="space-y-2.5 pt-1">
+                        <p className="text-[11px] leading-relaxed text-muted">This browser saves the verified membership ID and signed access cookie. The license key itself is not stored.</p>
                         <input
                           type="text"
                           value={licenseInput}
                           onChange={(e) => setLicenseInput(e.target.value)}
-                          placeholder="Paste your Whop license key..."
+                          placeholder="Whop license key or membership ID..."
                           className="w-full rounded-xl bg-ink-950/90 px-3.5 py-2.5 text-xs font-mono text-bone placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-gold/40"
                         />
                         <div className="flex gap-2">

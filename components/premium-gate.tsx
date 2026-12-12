@@ -33,8 +33,8 @@ export default function PremiumGate({
       </p>
       <h3 className="font-display text-2xl text-bone">Continue reading “{issue}”</h3>
       <p className="mx-auto max-w-md text-sm leading-relaxed text-muted">
-        Get every research piece, full crypto and meme-coin coverage, all four Academy courses,
-        score-change alerts, and model portfolio access with one $1,487 USD lifetime purchase.
+Get every research piece, full crypto and meme-coin coverage, all four Academy courses,
+          all 32 trade tools, and a browser-saved watchlist with one $1,487 USD lifetime purchase.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
         <button

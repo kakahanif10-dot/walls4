@@ -19,9 +19,7 @@ import {
 } from "lucide-react";
 import { ASSETS, ASSET_BY_SYMBOL, fmtPrice, fmtPct, metricsFor, type Asset } from "@/lib/market";
 import { useQuote } from "@/components/live-prices";
-import { useAuth } from "@/lib/auth-context";
 import WhopBadge from "@/components/whop-badge";
-import { getSupabase } from "@/lib/supabase";
 
 interface PositionSizingCalculatorProps {
   initialSymbol?: string;
@@ -41,8 +39,6 @@ export default function PositionSizingCalculator({
   initialInvalidation,
   compact = false,
 }: PositionSizingCalculatorProps) {
-  const { user } = useAuth();
-
   // Selected asset
   const [symbol, setSymbol] = useState(initialSymbol);
   const liveQuote = useQuote(symbol);
@@ -103,32 +99,26 @@ export default function PositionSizingCalculator({
   }, [symbol, initialPrice, initialVolatility, initialInvalidation, assetMetrics, liveQuote?.price, hasManualPriceEdit]);
 
   useEffect(() => {
-    if (!user) return;
-    let active = true;
-    const loadPreferences = async () => {
-      const { data, error } = await getSupabase().from("profiles").select("calculator_account_size,calculator_risk_pct").eq("id", user.id).maybeSingle();
-      if (!active) return;
-      if (error) {
-        console.error("[v0] Could not load Supabase calculator preferences:", error);
-        return;
+    try {
+      const saved = localStorage.getItem("nws.position-sizing.v1");
+      if (!saved) return;
+      const preferences = JSON.parse(saved) as { accountSize?: unknown; accountRiskPct?: unknown };
+      if (typeof preferences.accountSize === "number" && Number.isFinite(preferences.accountSize)) {
+        setAccountSize(Math.max(1, preferences.accountSize));
       }
-      if (data?.calculator_account_size) setAccountSize(Number(data.calculator_account_size));
-      if (data?.calculator_risk_pct) setAccountRiskPct(Number(data.calculator_risk_pct));
-    };
-    void loadPreferences();
-    return () => { active = false; };
-  }, [user]);
+      if (typeof preferences.accountRiskPct === "number" && Number.isFinite(preferences.accountRiskPct)) {
+        setAccountRiskPct(Math.min(3, Math.max(0.1, preferences.accountRiskPct)));
+      }
+    } catch {
+      // Ignore malformed or unavailable browser storage.
+    }
+  }, []);
 
-  const savePreferencesToSupabase = async () => {
-    if (!user) return;
-    const { error } = await getSupabase().from("profiles").update({
-      calculator_account_size: accountSize,
-      calculator_risk_pct: accountRiskPct,
-      updated_at: new Date().toISOString(),
-    }).eq("id", user.id);
-    if (error) {
-      console.error("[v0] Could not save Supabase calculator preferences:", error);
-      return;
+  const savePreferencesLocally = () => {
+    try {
+      localStorage.setItem("nws.position-sizing.v1", JSON.stringify({ accountSize, accountRiskPct }));
+    } catch {
+      // Preferences remain available for the current page session.
     }
     setSavedPreferenceNotice(true);
     setTimeout(() => setSavedPreferenceNotice(false), 3000);
@@ -486,21 +476,18 @@ ${calculations.isCapped ? `Note: Capped by ${calculations.capReason}` : ""}`;
             </button>
           </div>
 
-          {/* User Preferences Persistence */}
-          {user && (
-            <div className="flex items-center justify-between rounded-xl bg-emerald-950/30 px-3.5 py-2.5 text-xs">
-              <span className="text-[11px] text-emerald-300">
-                {savedPreferenceNotice ? "✓ Risk defaults saved to Supabase!" : "Save these risk defaults to your account"}
-              </span>
-              <button
-                type="button"
-                onClick={savePreferencesToSupabase}
-                className="rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/30 transition-colors"
-              >
-                Save
-              </button>
-            </div>
-          )}
+          <div className="flex items-center justify-between rounded-xl bg-emerald-950/30 px-3.5 py-2.5 text-xs">
+            <span className="text-[11px] text-emerald-300">
+              {savedPreferenceNotice ? "Risk defaults saved in this browser." : "Save risk defaults on this device"}
+            </span>
+            <button
+              type="button"
+              onClick={savePreferencesLocally}
+              className="rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/30 transition-colors"
+            >
+              Save
+            </button>
+          </div>
         </div>
 
         {/* Right Column: Suggested Sizing & Risk Analysis Cards */}

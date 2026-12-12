@@ -120,7 +120,7 @@ export function LifetimeRouteGuard({ children }: { children: ReactNode }) {
 
         <p className="text-xs sm:text-sm leading-relaxed text-muted">
           One-time membership granting permanent access to all 2,038+ daily trend scores, exact
-          invalidation levels, 70 research desks, all four Academy courses, score-change alerts, and
+          invalidation levels, 70 research desks, all four Academy courses, a local watchlist, and
           all 32 trade tools with zero recurring fees.
         </p>
 

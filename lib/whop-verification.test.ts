@@ -28,9 +28,11 @@ test("validateWhopCredentialsInput rejects empty and email-only attempts, and ac
   assert.equal(validMembership.ok, true);
   assert.equal(validMembership.membershipId, "mem_abc123");
 
-  const validReceipt = validateWhopCredentialsInput({ receiptId: "rcpt_xyz789" });
-  assert.equal(validReceipt.ok, true);
-  assert.equal(validReceipt.receiptId, "rcpt_xyz789");
+  const receiptOnly = validateWhopCredentialsInput({ receiptId: "rcpt_xyz789" });
+  assert.equal(receiptOnly.ok, false);
+
+  const oversizedKey = validateWhopCredentialsInput({ licenseKey: "x".repeat(257) });
+  assert.equal(oversizedKey.ok, false);
 });
 
 test("extractActiveWhopMembership only accepts active membership from the configured product", () => {
@@ -103,6 +105,9 @@ test("parseWhopReturnParams detects Whop post-checkout redirect parameters", () 
   assert.equal(fromReceipt.hasWhopReturn, true);
   assert.equal(fromReceipt.receiptId, "rcpt_456");
   assert.equal(fromReceipt.licenseKey, "key_999");
+
+  const receiptOnly = parseWhopReturnParams("?receipt_id=rcpt_456");
+  assert.equal(receiptOnly.hasWhopReturn, false);
 });
 
 test("parseWhopWebhookEvent handles activation and revocation events + signature validation", () => {
@@ -137,9 +142,16 @@ test("parseWhopWebhookEvent handles activation and revocation events + signature
   assert.equal(parsedRevoke.kind, "revoke");
 
   const rawBody = JSON.stringify(validPayload);
-  const secret = "whsec_test_1487";
-  const sig = crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
-  assert.equal(verifyWhopWebhookSignature(rawBody, sig, secret), true);
-  assert.equal(verifyWhopWebhookSignature(rawBody, "bad_sig", secret), false);
-  assert.equal(verifyWhopWebhookSignature(rawBody, sig, undefined), false);
+  const secret = "ws_test_1487";
+  const webhookId = "whk_test_123";
+  const timestamp = "1800000000";
+  const signature = crypto
+    .createHmac("sha256", secret)
+    .update(`${webhookId}.${timestamp}.${rawBody}`, "utf8")
+    .digest("base64");
+  const header = `v1,${signature}`;
+  assert.equal(verifyWhopWebhookSignature(rawBody, header, webhookId, timestamp, secret, 1_800_000_000), true);
+  assert.equal(verifyWhopWebhookSignature(rawBody, "v1,bad_signature", webhookId, timestamp, secret, 1_800_000_000), false);
+  assert.equal(verifyWhopWebhookSignature(rawBody, header, webhookId, "1799999000", secret, 1_800_000_000), false);
+  assert.equal(verifyWhopWebhookSignature(rawBody, header, webhookId, timestamp, undefined, 1_800_000_000), false);
 });

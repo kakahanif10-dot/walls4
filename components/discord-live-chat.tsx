@@ -52,10 +52,8 @@ import {
 import { ASSETS } from "@/lib/market-assets";
 import { ASSET_BY_SYMBOL, fmtPrice, metricsFor } from "@/lib/market";
 import { useQuotes } from "@/components/live-prices";
-import { useAuth } from "@/lib/auth-context";
 import { useWhop } from "@/lib/whop-context";
 import WhopBadge from "@/components/whop-badge";
-import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 
 export type { ChatMessage };
 
@@ -106,20 +104,10 @@ export default function DiscordLiveChat() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showMemberList, setShowMemberList] = useState(true);
 
-  const { user, profile } = useAuth();
-
-  // User Profile
   const [userName, setUserName] = useState("Trader (You)");
   const [userAvatar, setUserAvatar] = useState("👤");
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileInputName, setProfileInputName] = useState("");
-
-  useEffect(() => {
-    if (user) {
-      setUserName(profile?.displayName || user.email?.split("@")[0] || "Trader");
-      if (profile?.photoURL) setUserAvatar(profile.photoURL);
-    }
-  }, [user, profile]);
 
   // Post Signal Modal
   const [showSignalModal, setShowSignalModal] = useState(false);
@@ -234,62 +222,12 @@ export default function DiscordLiveChat() {
       const savedProfile = localStorage.getItem("nws_user_profile");
       if (savedProfile) {
         const p = JSON.parse(savedProfile);
-        if (p.name && !user) setUserName(p.name);
-        if (p.avatar && !user) setUserAvatar(p.avatar);
+        if (typeof p.name === "string") setUserName(p.name);
+        if (typeof p.avatar === "string") setUserAvatar(p.avatar);
       }
     } catch {
       // ignore
     }
-  }, [user]);
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return;
-    let active = true;
-    const addIdeaMessage = (data: Record<string, unknown>) => {
-      const ideaId = String(data.id || "");
-      if (!ideaId) return;
-      const createdAt = String(data.created_at || new Date().toISOString());
-      setMessages((prev) => {
-        if (prev.some((message) => message.id === `supabase-${ideaId}`)) return prev;
-        const ideaMessage: ChatMessage = {
-          id: `supabase-${ideaId}`,
-          channelId: "general-trading",
-          author: {
-            name: String(data.user_name || "Verified Desk Trader"),
-            avatar: String(data.user_avatar || "Trader"),
-            role: "pro-trader",
-            roleLabel: "SUPABASE VERIFIED",
-            roleColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
-            isVerified: true,
-          },
-          content: `COMMUNITY SETUP: $${String(data.symbol)} (${String(data.stance)})\n${String(data.content)}\nTarget: ${String(data.target || "—")} | Stop: ${String(data.invalidation || "—")}`,
-          timestamp: createdAt,
-          timeLabel: `${formatTimeZones(new Date(createdAt)).wibTime} WIB`,
-          reactions: { "🚀": 3, "🔥": 2 },
-          userReactions: {},
-        };
-        return [...prev, ideaMessage];
-      });
-    };
-    const loadIdeas = async () => {
-      const { data, error } = await getSupabase().from("trade_ideas")
-        .select("id,symbol,stance,content,target,invalidation,user_name,user_avatar,created_at")
-        .order("created_at", { ascending: false }).limit(25);
-      if (!active) return;
-      if (error) {
-        console.error("[v0] Could not load Supabase trade ideas:", error);
-        return;
-      }
-      data.reverse().forEach((idea) => addIdeaMessage(idea));
-    };
-    void loadIdeas();
-    const channel = getSupabase().channel("community-trade-ideas")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "trade_ideas" }, (payload) => addIdeaMessage(payload.new))
-      .subscribe();
-    return () => {
-      active = false;
-      void getSupabase().removeChannel(channel);
-    };
   }, []);
 
   // Save messages to localStorage
@@ -582,7 +520,7 @@ export default function DiscordLiveChat() {
     );
   };
 
-  const handlePostSignal = async (e: React.FormEvent) => {
+  const handlePostSignal = (e: React.FormEvent) => {
     e.preventDefault();
     const parsedPrice = Number(sigPrice);
     if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) return;
@@ -633,25 +571,6 @@ export default function DiscordLiveChat() {
     setMessages((prev) => [...prev, userSignalMsg]);
     setShowSignalModal(false);
 
-    if (user) {
-      try {
-        const ideaId = `idea-${Date.now()}-${user.id}`;
-        const { error } = await getSupabase().from("trade_ideas").insert({
-          id: ideaId,
-          user_id: user.id,
-          symbol: customPrediction.symbol,
-          stance: customPrediction.stance,
-          content: customPrediction.technicalMechanism,
-          target: `$${customPrediction.target1}`,
-          invalidation: `$${customPrediction.invalidationLevel}`,
-          user_name: userName,
-          user_avatar: userAvatar,
-        });
-        if (error) throw error;
-      } catch (err) {
-        console.error("[v0] Could not save trade idea to Supabase:", err);
-      }
-    }
   };
 
   const handleSaveProfile = () => {
@@ -1488,7 +1407,7 @@ export default function DiscordLiveChat() {
 
             <h3 className="font-display text-xl text-bone">Post Custom Trade Setup</h3>
             <p className="text-xs text-muted mt-1">
-              Share your institutional setup to the live trading floor with defined risk parameters.
+              Add your setup to this browser&apos;s chat history with defined risk parameters. It will not be shared with other members.
             </p>
 
             <form onSubmit={handlePostSignal} className="mt-4 space-y-3 text-xs">

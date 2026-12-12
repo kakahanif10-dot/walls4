@@ -161,7 +161,7 @@ export default function MarketExplorer({
         </h3>
         <p className="text-xs leading-relaxed text-muted">
           Get every research piece, full crypto and meme-coin coverage, all four Academy courses,
-          score-change alerts, and all 2,038+ scored assets with one $1,487 USD lifetime purchase.
+          and all 2,038+ scored assets with one $1,487 USD lifetime purchase.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <button

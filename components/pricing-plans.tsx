@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
-import { useAuth } from "@/lib/auth-context";
 import { useWhop } from "@/lib/whop-context";
 import { PLANS } from "@/lib/content";
 import { getLifetimeCheckoutUrl } from "@/lib/whop-checkout-links";
@@ -10,7 +9,7 @@ import { getLifetimeCheckoutUrl } from "@/lib/whop-checkout-links";
 const ACCOUNT_BILLING_FAQ = [
   {
     q: "How does the one-time $1,487 USD Lifetime Premium purchase work?",
-    a: "Lifetime Access Only is a single $1,487 USD payment processed via Whop. There are no monthly or annual plans or renewals. You receive permanent access to all 2,038+ daily trend scores, full crypto and meme-coin coverage, all four Academy courses, score-change alerts, all 32 trade tools, and model portfolio access.",
+    a: "Lifetime Access Only is a single $1,487 USD payment processed via Whop. There are no monthly or annual plans or renewals. You receive permanent access to all 2,038+ daily trend scores, full crypto and meme-coin coverage, all four Academy courses, all 32 trade tools, and a watchlist saved in this browser.",
   },
   {
     q: "What payment methods are supported through Whop?",
@@ -22,7 +21,7 @@ const ACCOUNT_BILLING_FAQ = [
   },
   {
     q: "How do I restore Lifetime Premium access across devices?",
-    a: "Click Verify Whop License Key on the Pricing page or on any locked desk, enter your Whop license key or checkout email, and your cloud profile and active session will unlock across devices.",
+    a: "Click Verify Whop License Key on the Pricing page or a locked desk and enter your Whop license key or membership ID. Access is saved in this browser; repeat verification on each device.",
   },
   {
     q: "Are receipts and invoices issued automatically?",
@@ -35,7 +34,6 @@ interface PricingPlansProps {
 }
 
 export default function PricingPlans({ faqList }: PricingPlansProps) {
-  const { user, profile } = useAuth();
   const { isUnlocked, openWhopModal } = useWhop();
   const [faqCategory, setFaqCategory] = useState<"billing" | "general">("billing");
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
@@ -43,7 +41,7 @@ export default function PricingPlans({ faqList }: PricingPlansProps) {
 
   const lifetimePlan = PLANS[0];
   const lifetimeCheckoutUrl = getLifetimeCheckoutUrl();
-  const isCurrentActive = isUnlocked || profile?.plan === "premium" || profile?.plan === "institutional";
+  const isCurrentActive = isUnlocked;
 
   return (
     <div className="space-y-10">
@@ -57,14 +55,10 @@ export default function PricingPlans({ faqList }: PricingPlansProps) {
           Already purchased on Whop? Verify License Key to Unlock
         </button>
 
-        {user && (
-          <p className="text-xs text-muted">
-            Signed in as <strong className="text-bone">{user.email}</strong> · Status:{" "}
-            <span className="font-mono font-bold uppercase text-gold-bright">
-              {isCurrentActive ? "LIFETIME PREMIUM" : "LOCKED"}
-            </span>
-          </p>
-        )}
+        <p className="text-xs text-muted" role="status">
+          Access status: <strong className="font-mono uppercase text-gold-bright">{isCurrentActive ? "LIFETIME PREMIUM" : "LOCKED"}</strong>
+          {!isCurrentActive && " · Verify your Whop purchase on this device."}
+        </p>
       </div>
 
       {/* Single Prestigious Lifetime Premium Card */}
@@ -143,7 +137,7 @@ export default function PricingPlans({ faqList }: PricingPlansProps) {
             ["Research Desks", "All 70 institutional research decks & invalidation reports"],
             ["The Academy", "All 4 courses & 60 watchable video masterclasses"],
             ["Trade Tools Directory", "All 32 institutional tools including #30 Whale Alert, #31 AI Sentiment & #32 Top 3 Signals"],
-            ["Community & Alerts", "Live trading floor chat & real-time score-change alerts"],
+            ["Watchlist & Community", "Browser-saved watchlist and live trading floor chat"],
             ["Only Plan", "Lifetime Access Only · $1,487 USD once · No monthly or annual plans"],
           ].map(([item, value]) => (
             <div key={item} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 rounded-lg px-3.5 py-2.5 transition hover:bg-ink-900/45">
@@ -263,8 +257,8 @@ export default function PricingPlans({ faqList }: PricingPlansProps) {
 
             <p className="text-xs sm:text-[13px] leading-relaxed text-muted">
               One-time membership granting permanent access to all 2,038+ daily trend scores, exact
-              invalidation levels, 70 research desks, all four Academy courses, score-change alerts,
-              and all 32 trade tools with zero recurring fees.
+invalidation levels, 70 research desks, all four Academy courses, a local watchlist,
+                    and all 32 trade tools with zero recurring fees.
             </p>
 
             <div className="rounded-xl bg-ink-950/80 p-4 space-y-2.5 text-xs">

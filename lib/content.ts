@@ -261,7 +261,7 @@ export const PLANS = [
       "Exact stance, conviction, and mathematical invalidation level on every asset",
       "All 70 institutional research decks & complete 60-lesson Academy curriculum (4 courses)",
       "All 32 Trade Tools including #30 Live Whale Alert, #31 AI Sentiment & #32 Top 3 Signals",
-      "Watchlist score-change alerts, model portfolio access & 1,100+ member community",
+      "Browser-saved watchlist, model portfolio tools & trading community",
       "One-time $1,487 USD purchase with permanent lifetime updates",
     ],
     cta: "One Lifetime Plan Only",

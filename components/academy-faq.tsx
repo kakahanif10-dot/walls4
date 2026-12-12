@@ -28,7 +28,7 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: "Do I need to keep a browser window open during market hours?",
     answer:
-      "No. Real-time score-change alerts, invalidation breaches, and pre-market desk notes push directly to your alert channels once Lifetime Premium is active.",
+      "You can return to the Academy later; completed lessons are saved in this browser. Progress does not sync to other devices, and locally stored watchlist items do not generate email or push alerts.",
   },
   {
     question: "Is the Academy curriculum suitable for intermediate and advanced traders?",
