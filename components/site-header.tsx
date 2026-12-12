@@ -322,7 +322,7 @@ export default function SiteHeader() {
   return (
     <>
       <header ref={headerRef} className="sticky top-0 z-50 bg-ink-950/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5">
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-2 px-4 min-[1320px]:gap-3 min-[1320px]:px-5">
           {/* Editorial Brand */}
           <Link
             href="/"
@@ -339,14 +339,14 @@ export default function SiteHeader() {
           </Link>
 
           {/* Primary Single-Row Navigation */}
-          <nav className="hidden items-center gap-1 min-[1440px]:flex">
+          <nav className="hidden items-center gap-0 min-[1320px]:flex min-[1500px]:gap-1">
             {SIMPLE_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 prefetch={isUnlocked ? undefined : false}
                 onClick={(e) => handleLockedNav(e, link.label, link.href)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] xl:text-sm whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-1.5 py-1.5 text-[13px] min-[1500px]:px-3 min-[1500px]:text-sm whitespace-nowrap transition-colors ${
                   isActive(link.href)
                     ? "bg-ink-800 text-bone"
                     : "text-muted hover:bg-ink-850 hover:text-bone"
@@ -371,7 +371,7 @@ export default function SiteHeader() {
                 aria-controls="trade-tools-directory-menu"
                 aria-label={directoryOpen ? "Close Trade Tools directory" : "Open Trade Tools directory"}
                 title="Trade Tools · Directory & Desks"
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] xl:text-sm whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-1.5 py-1.5 text-[13px] min-[1500px]:px-3 min-[1500px]:text-sm whitespace-nowrap transition-colors ${
                   directoryOpen
                     ? "bg-gold/15 text-gold-bright"
                     : "text-muted hover:bg-ink-850 hover:text-bone"
@@ -523,14 +523,14 @@ export default function SiteHeader() {
                 if (widget?.showChat) widget.showChat();
                 else widget?.openFloat?.();
               }}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] xl:text-sm whitespace-nowrap text-muted transition-colors hover:bg-ink-850 hover:text-bone"
+              className="inline-flex items-center gap-1.5 rounded-full px-1.5 py-1.5 text-[13px] min-[1500px]:px-3 min-[1500px]:text-sm whitespace-nowrap text-muted transition-colors hover:bg-ink-850 hover:text-bone"
             >
               Customer Service
             </button>
           </nav>
 
           {/* Right Cluster */}
-          <div className="hidden shrink-0 items-center gap-3 xl:gap-4 min-[1440px]:flex">
+          <div className="hidden shrink-0 items-center gap-2 min-[1320px]:flex min-[1500px]:gap-4">
             <button
               type="button"
               onClick={() => {
@@ -555,7 +555,7 @@ export default function SiteHeader() {
           </div>
 
           {/* Mobile Actions: Search + Menu */}
-          <div className="flex items-center gap-2 min-[1440px]:hidden">
+          <div className="flex items-center gap-2 min-[1320px]:hidden">
             <AuthButton />
             <button
               type="button"
@@ -587,7 +587,7 @@ export default function SiteHeader() {
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <nav className="max-h-[84vh] overflow-y-auto bg-ink-950/98 px-5 pb-6 pt-3 min-[1440px]:hidden space-y-4">
+          <nav className="max-h-[84vh] overflow-y-auto bg-ink-950/98 px-5 pb-6 pt-3 min-[1320px]:hidden space-y-4">
             <div className="flex items-center justify-between rounded-xl bg-ink-900/60 px-3.5 py-2.5">
               <FeedBadge className="text-[10px] uppercase tracking-[0.14em] text-muted" />
             </div>
