@@ -17,11 +17,11 @@ const ACCOUNT_BILLING_FAQ = [
   },
   {
     q: "When is access activated after checkout?",
-    a: "Access is activated only after payment verification. After completing your one-time $1,487 USD purchase on Whop, click Verify Whop License Key on any page or in the activation bar below to unlock the full platform immediately.",
+    a: "After completing your one-time purchase on Whop, sign in with your Whop account or license key. Access is activated after your membership is verified.",
   },
   {
     q: "How do I restore Lifetime Premium access across devices?",
-    a: "Click Verify Whop License Key on the Pricing page or a locked desk and enter your Whop license key or membership ID. Access is saved in this browser; repeat verification on each device.",
+    a: "Sign in with your Whop account or enter your license key on the login page. Sign in again on each new device.",
   },
   {
     q: "Are receipts and invoices issued automatically?",
@@ -52,12 +52,12 @@ export default function PricingPlans({ faqList }: PricingPlansProps) {
           onClick={() => openWhopModal("Verify Whop Lifetime Key")}
           className="inline-flex items-center rounded-full bg-gold/12 px-5 py-2 text-xs font-medium text-gold-bright transition hover:bg-gold/20"
         >
-          Already purchased on Whop? Verify License Key to Unlock
+          Already purchased on Whop? Sign in to unlock
         </button>
 
         <p className="text-xs text-muted" role="status">
           Access status: <strong className="font-mono uppercase text-gold-bright">{isCurrentActive ? "LIFETIME PREMIUM" : "LOCKED"}</strong>
-          {!isCurrentActive && " · Verify your Whop purchase on this device."}
+          {!isCurrentActive && " · Sign in to verify your Whop membership."}
         </p>
       </div>
 
@@ -298,7 +298,7 @@ invalidation levels, 70 research desks, all four Academy courses, a local watchl
                 }}
                 className="text-xs font-medium text-gold-bright hover:underline underline-offset-4"
               >
-                Verify Whop License Key
+                Sign in to verify access
               </button>
 
               <div className="flex items-center gap-2">

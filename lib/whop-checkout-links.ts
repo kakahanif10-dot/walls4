@@ -3,8 +3,6 @@ export type BillingCadence = "monthly" | "annual";
 
 type CheckoutLinks = Record<PaidPlanId, Record<BillingCadence, string | undefined>>;
 
-const DEFAULT_LIFETIME_CHECKOUT_URL = "https://whop.com/checkout/ch_1lB5uiuzPykUtqb/";
-
 const checkoutLinks: CheckoutLinks = {
   premium: {
     monthly: process.env.NEXT_PUBLIC_WHOP_CHECKOUT_PREMIUM_MONTHLY_URL,
@@ -35,7 +33,7 @@ export function getWhopCheckoutUrl(
 }
 
 export function getLifetimeCheckoutUrl(): string {
-  return sanitizeHttpsUrl(process.env.NEXT_PUBLIC_WHOP_CHECKOUT_LIFETIME_URL) || DEFAULT_LIFETIME_CHECKOUT_URL;
+  return sanitizeHttpsUrl(process.env.NEXT_PUBLIC_WHOP_CHECKOUT_LIFETIME_URL) || "";
 }
 
 export function buildLifetimeCheckoutUrl(options?: { email?: string }): string {

@@ -74,7 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const delayed = false;
 
   return (
-    <html lang="en" className={`${ibmPlexSans.variable} ${newsreader.variable}`}>
+    <html lang="en" className={`bg-ink-950 ${ibmPlexSans.variable} ${newsreader.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

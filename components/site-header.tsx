@@ -339,7 +339,7 @@ export default function SiteHeader() {
           </Link>
 
           {/* Primary Single-Row Navigation */}
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="hidden items-center gap-1 min-[1440px]:flex">
             {SIMPLE_LINKS.map((link) => (
               <Link
                 key={link.href}
@@ -530,7 +530,7 @@ export default function SiteHeader() {
           </nav>
 
           {/* Right Cluster */}
-          <div className="hidden shrink-0 items-center gap-3 xl:gap-4 lg:flex">
+          <div className="hidden shrink-0 items-center gap-3 xl:gap-4 min-[1440px]:flex">
             <button
               type="button"
               onClick={() => {
@@ -555,7 +555,8 @@ export default function SiteHeader() {
           </div>
 
           {/* Mobile Actions: Search + Menu */}
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className="flex items-center gap-2 min-[1440px]:hidden">
+            <AuthButton />
             <button
               type="button"
               aria-label="Search assets, research, and analyst desks"
@@ -586,7 +587,7 @@ export default function SiteHeader() {
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <nav className="max-h-[84vh] overflow-y-auto bg-ink-950/98 px-5 pb-6 pt-3 lg:hidden space-y-4">
+          <nav className="max-h-[84vh] overflow-y-auto bg-ink-950/98 px-5 pb-6 pt-3 min-[1440px]:hidden space-y-4">
             <div className="flex items-center justify-between rounded-xl bg-ink-900/60 px-3.5 py-2.5">
               <FeedBadge className="text-[10px] uppercase tracking-[0.14em] text-muted" />
             </div>

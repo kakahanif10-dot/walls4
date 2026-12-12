@@ -10,7 +10,7 @@ const PUBLIC_PATHS = new Set(["/", "/pricing", "/disclaimer", "/about"]);
 
 export function isPublicRoute(pathname: string | null): boolean {
   if (!pathname) return true;
-  if (PUBLIC_PATHS.has(pathname)) return true;
+  if (PUBLIC_PATHS.has(pathname) || pathname === "/login" || pathname === "/dashboard" || pathname.startsWith("/dashboard/") || pathname === "/privacy-policy" || pathname === "/terms-of-service") return true;
   return false;
 }
 
