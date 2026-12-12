@@ -173,7 +173,7 @@ export default async function HomePage() {
               </span>
             </div>
 
-            <div className="mt-5 flex items-baseline gap-2.5">
+            <div className="mt-5 flex items-baseline gap-5">
               <span className="font-luxury-num text-5xl font-medium tracking-[-0.02em] text-bone tabular-nums">
                 {pulse.score}
               </span>
