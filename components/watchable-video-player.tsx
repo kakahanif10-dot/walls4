@@ -42,7 +42,7 @@ import {
 } from "@/lib/academy-videos";
 import { useAuth } from "@/lib/auth-context";
 import WhopBadge from "@/components/whop-badge";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 export type { VideoLesson, VideoChapter };
 export const SAMPLE_VIDEO_LESSONS = VIDEO_LESSONS_20;
@@ -68,7 +68,7 @@ export default function WatchableVideoPlayer({
     }
     let active = true;
     const loadProgress = async () => {
-      const { data, error } = await supabase.from("course_progress").select("lesson_id,completed").eq("user_id", user.id);
+      const { data, error } = await getSupabase().from("course_progress").select("lesson_id,completed").eq("user_id", user.id);
       if (!active) return;
       if (error) {
         console.error("[v0] Could not load Supabase course progress:", error);
@@ -77,12 +77,12 @@ export default function WatchableVideoPlayer({
       setCompletedLessons(Object.fromEntries(data.filter((row) => row.completed).map((row) => [row.lesson_id, true])));
     };
     void loadProgress();
-    const channel = supabase.channel(`course-progress-${user.id}`)
+    const channel = getSupabase().channel(`course-progress-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "course_progress", filter: `user_id=eq.${user.id}` }, () => void loadProgress())
       .subscribe();
     return () => {
       active = false;
-      void supabase.removeChannel(channel);
+      void getSupabase().removeChannel(channel);
     };
   }, [user]);
 
@@ -90,7 +90,7 @@ export default function WatchableVideoPlayer({
     const isDone = !!completedLessons[lessonId];
     setCompletedLessons((prev) => ({ ...prev, [lessonId]: !isDone }));
     if (user) {
-      const { error } = await supabase.from("course_progress").upsert({
+      const { error } = await getSupabase().from("course_progress").upsert({
         user_id: user.id,
         lesson_id: lessonId,
         completed: !isDone,

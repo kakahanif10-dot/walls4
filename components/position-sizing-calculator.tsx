@@ -21,7 +21,7 @@ import { ASSETS, ASSET_BY_SYMBOL, fmtPrice, fmtPct, metricsFor, type Asset } fro
 import { useQuote } from "@/components/live-prices";
 import { useAuth } from "@/lib/auth-context";
 import WhopBadge from "@/components/whop-badge";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 interface PositionSizingCalculatorProps {
   initialSymbol?: string;
@@ -106,7 +106,7 @@ export default function PositionSizingCalculator({
     if (!user) return;
     let active = true;
     const loadPreferences = async () => {
-      const { data, error } = await supabase.from("profiles").select("calculator_account_size,calculator_risk_pct").eq("id", user.id).maybeSingle();
+      const { data, error } = await getSupabase().from("profiles").select("calculator_account_size,calculator_risk_pct").eq("id", user.id).maybeSingle();
       if (!active) return;
       if (error) {
         console.error("[v0] Could not load Supabase calculator preferences:", error);
@@ -121,7 +121,7 @@ export default function PositionSizingCalculator({
 
   const savePreferencesToSupabase = async () => {
     if (!user) return;
-    const { error } = await supabase.from("profiles").update({
+    const { error } = await getSupabase().from("profiles").update({
       calculator_account_size: accountSize,
       calculator_risk_pct: accountRiskPct,
       updated_at: new Date().toISOString(),

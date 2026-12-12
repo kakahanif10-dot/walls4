@@ -14,8 +14,7 @@ const checkoutLinks: CheckoutLinks = {
   },
 };
 
-const LIFETIME_CHECKOUT_URL =
-  "https://whop.com/checkout/ch_1lB5uiuzPykUtqb/?redirect_url=https%3A%2F%2Fwalls4-ochre.vercel.app%2F&session=chs_BO4t9BaLejWnzi";
+const DEFAULT_LIFETIME_CHECKOUT_URL = "https://whop.com/checkout/ch_1lB5uiuzPykUtqb/";
 
 function sanitizeHttpsUrl(value: string | undefined): string | null {
   const trimmed = value?.trim();
@@ -36,11 +35,11 @@ export function getWhopCheckoutUrl(
 }
 
 export function getLifetimeCheckoutUrl(): string {
-  return LIFETIME_CHECKOUT_URL;
+  return sanitizeHttpsUrl(process.env.NEXT_PUBLIC_WHOP_CHECKOUT_LIFETIME_URL) || DEFAULT_LIFETIME_CHECKOUT_URL;
 }
 
 export function buildLifetimeCheckoutUrl(options?: { email?: string }): string {
-  const url = new URL(LIFETIME_CHECKOUT_URL);
+  const url = new URL(getLifetimeCheckoutUrl());
   if (options?.email && options.email.trim()) {
     url.searchParams.set("email", options.email.trim());
   }
